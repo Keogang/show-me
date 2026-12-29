@@ -36,6 +36,10 @@ Every card in a turn uses the same kind of picture. `NO_PHOTO` in `words.js` lis
 clear photo, and `PHOTO_CLASH` lists photos that must never share a screen. If photos fail to load
 during a set, the rest of the set uses drawings.
 
-## Credits
+## License and credits
 
-The object pictures are Microsoft Fluent Emoji 3D (MIT License, Copyright (c) Microsoft Corporation).
+Show me is free to use, copy and adapt under the [MIT License](LICENSE).
+
+The object pictures are Microsoft Fluent Emoji 3D, under their own [MIT License](LICENSE-pictures).
+The photos listed in `photo-credits.csv` are not part of this repository or its license. They come
+from Pexels and follow the Pexels license.
