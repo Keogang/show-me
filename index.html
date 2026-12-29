@@ -3,42 +3,62 @@
 <head>
 <meta charset="utf-8">
 <title>Show me</title>
-<meta name="claude:search" content="A bright picture-touching game for young children learning everyday words in English or Spanish. The game asks for a picture, such as show me the ball, and the child touches it among two to four pictures of objects or actions, shown as drawings or as real photos. Right answers start race cars, falling balls, a marble run or bubbles. It counts first touches out of five and tracks which words are known.">
+<meta name="claude:search" content="A bright picture-touching game for young children learning everyday words in English or Spanish. The game asks for a picture, such as show me the ball, and the child touches it among two to four pictures of objects or actions, shown as drawings or as real photos. The home page and its instructions are in Spanish and English. Right answers start race cars, falling balls, a marble run or bubbles. It counts first touches out of five and tracks which words are known.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="home">
+  <div id="page-lang" role="radiogroup" aria-label="Idioma de la página / Page language"><button id="ui-es" role="radio" lang="es">Español</button><button id="ui-en" role="radio" lang="en">English</button></div>
   <header class="hero">
     <canvas id="hero" aria-hidden="true"></canvas>
-    <h1>Show me</h1>
+    <h1 data-es="Enséñame">Show me</h1>
     <div class="start">
       <button id="go-es" lang="es"><b>Jugar</b> en español</button>
-      <button id="go-en"><b>Play</b> in English</button>
+      <button id="go-en" lang="en"><b>Play</b> in English</button>
     </div>
   </header>
 
+  <section class="band sun" id="help">
+    <h2 data-es="Cómo se juega">How to play</h2>
+    <ol>
+      <li><b data-es="Escoja el idioma">Choose the language</b><span data-es="Toque el botón rojo para jugar en español o el azul para jugar en inglés. En ese idioma hablará el juego.">Tap the red button to play in Spanish or the blue one to play in English. The game speaks that language.</span></li>
+      <li><b data-es="Escojan un premio">Pick a prize</b><span data-es="Deje que el niño o la niña toque el premio que más le guste.">Let the child touch the prize he or she likes best.</span></li>
+      <li><b data-es="Escuchen">Listen</b><span data-es="El juego pide un dibujo o una foto, por ejemplo: «Enséñame la pelota». Hay que esperar a que termine de hablar.">The game asks for a picture, such as “Show me the ball.” Wait until it finishes speaking.</span></li>
+      <li><b data-es="Toquen la respuesta">Touch the answer</b><span data-es="Si acierta, empieza el premio. Si no, la respuesta correcta se marca en rojo para que la toque.">A right answer starts the prize. After a miss, the right picture gets a red outline so the child can touch it.</span></li>
+      <li><b data-es="Sigan hasta terminar">Keep going</b><span data-es="Cada ronda tiene cinco turnos. Al final verá cuántas veces acertó al primer toque.">Each round has five turns. At the end, you see how many first touches were right.</span></li>
+    </ol>
+    <h3 data-es="Si necesita ayuda">If you need help</h3>
+    <ul>
+      <li data-es="Para oír la pregunta otra vez, toque el botón blanco de la bocina.">To hear the question again, tap the white speaker button.</li>
+      <li data-es="Para dar una pista, toque «Dar una pista».">To give a hint, tap “Give a hint.”</li>
+      <li data-es="Para volver a esta página, toque la flecha de arriba.">To come back to this page, tap the arrow at the top.</li>
+      <li data-es="Si no se oye nada, suba el volumen y quite el modo de silencio.">If you hear nothing, turn up the volume and turn off silent mode.</li>
+      <li data-es="Para aprender palabras sin preguntas, use «Mirar y escuchar», más abajo.">To learn words without questions, use “Look and listen” below.</li>
+    </ul>
+  </section>
+
   <section class="band white">
-    <h2>Words to play with</h2>
+    <h2 data-es="Palabras para jugar">Words to play with</h2>
     <div id="pics" role="radiogroup" aria-label="Pictures"></div>
     <p id="pics-msg" role="status"></p>
-    <p>Practice brings in about eight new words at a time and adds another as each one is learned.</p>
+    <p data-es="La práctica empieza con unas ocho palabras y añade otra cada vez que se aprende una.">Practice brings in about eight new words at a time and adds another as each one is learned.</p>
     <div id="groups"></div>
-    <div class="links"><button class="text" id="all">Choose all</button><button class="text" id="none">Clear</button><button class="text" id="look-es">Look and listen in Spanish</button><button class="text" id="look-en">Look and listen in English</button></div>
+    <div class="links"><button class="text" id="all" data-es="Escoger todo">Choose all</button><button class="text" id="none" data-es="Quitar todo">Clear</button><button class="text" id="look-es" data-es="Mirar y escuchar en español">Look and listen in Spanish</button><button class="text" id="look-en" data-es="Mirar y escuchar en inglés">Look and listen in English</button></div>
   </section>
 
   <section class="band sun">
-    <h2>How to play</h2>
+    <h2 data-es="Ajustes">Settings</h2>
     <div id="opts"></div>
   </section>
 
   <section class="band night" id="progress">
-    <h2>Progress on this device</h2>
+    <h2 data-es="Progreso en este dispositivo">Progress on this device</h2>
     <div id="report"></div>
-    <div class="links"><button class="text" id="copy">Copy summary</button><button class="text" id="clear">Erase progress</button><span id="msg" role="status"></span></div>
+    <div class="links"><button class="text" id="copy" data-es="Copiar resumen">Copy summary</button><button class="text" id="clear" data-es="Borrar progreso">Erase progress</button><span id="msg" role="status"></span></div>
     <claude-share id="share"></claude-share>
-    <p id="credit">Photos: Pexels. Object drawings: Microsoft Fluent Emoji.</p>
+    <p id="credit" data-es="Fotos: Pexels. Dibujos de objetos: Microsoft Fluent Emoji.">Photos: Pexels. Object drawings: Microsoft Fluent Emoji.</p>
   </section>
 </main>
 
@@ -70,7 +90,7 @@
   <h2 id="done-t"></h2>
   <button id="more" class="big"></button>
   <div id="note"></div>
-  <button class="text" id="home-btn">Home and progress</button>
+  <button class="text" id="home-btn" data-es="Inicio y progreso">Home and progress</button>
 </main>
 
 <script src="pics.js"></script>

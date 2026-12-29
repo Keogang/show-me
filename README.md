@@ -12,12 +12,18 @@ There is no build step. Clone this repository, serve the folder and open the pri
 python3 -m http.server 8000
 ```
 
+## Page language
+
+The Español and English buttons at the top change the home page, instructions and settings. The page
+starts in the browser's language. In `index.html`, Spanish text sits in `data-es` beside the English;
+in `game.js`, `L(english, spanish)` holds both.
+
 ## Files
 
 - `words.js`: the 137 words, their groups, and pairs that must never share a screen
 - `pics.js`: the object pictures, embedded as data
 - `photos/`: real photos, one for each word (`photos/ball.jpg`). They are not in this repository, so
-  Photos mode needs your own square pictures here. Credits for the hosted game are in `photo-credits.csv`.
+  the Photos choice stays hidden until you add your own square pictures here. Credits for the hosted game are in `photo-credits.csv`.
 - `actions.js`: the 25 action drawings, one function for each action
 - `stage.js`: the rewards and sound effects
 - `game.js`: trials, scoring, word selection, progress and settings

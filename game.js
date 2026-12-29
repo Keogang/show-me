@@ -21,6 +21,16 @@ const seen = (id, l = lang, p = opt.pics) => hist[key(id, l, p)] || [];
 const known = (id, l = lang, p = opt.pics) => { const h = seen(id, l, p).slice(-4); return h.length >= 3 && h.reduce((a, b) => a + b, 0) >= 3; };
 
 /* ---------- language ---------- */
+// ui is the language of the page, for the grown-up. lang is the language the game speaks, for the child.
+let ui = store.get('ui', /^es/i.test(navigator.language || '') ? 'es' : 'en');
+const L = (en, es) => ui === 'es' ? es : en;
+function translate() {   // the English text is in index.html, with the Spanish beside it in data-es
+  for (const e of document.querySelectorAll('[data-es]')) { e.dataset.en ??= e.textContent; e.textContent = e.dataset[ui]; }
+  for (const l of ['es', 'en']) $('#ui-' + l).setAttribute('aria-checked', ui === l);
+  document.querySelectorAll('.back').forEach(b => b.setAttribute('aria-label', L('Back', 'Volver')));
+  $('#pics').setAttribute('aria-label', L('Pictures', 'Imágenes')); $('#again').setAttribute('aria-label', L('Hear it again', 'Oír otra vez'));
+  $('#home').lang = $('#note').lang = $('#assist').lang = $('#home-btn').lang = ui;
+}
 let lang = 'en';
 const TXT = {
   en: { ask: ['Show me', 'Find', 'Touch'], obj: w => `the ${w.en}`, act: w => `who is ${w.en}`, yes: ['Yes!', 'You got it!', 'Great job!', 'Way to go!'], look: 'Look!', prize: 'Pick your prize!', next: 'More!', done: 'All done!', again: 'Play again', car: 'Cars', drop: 'Falling balls', run: 'Marble run', bubble: 'Bubbles' },
@@ -75,34 +85,35 @@ let previews = [], run = 0;   // run changes whenever the screen changes, so lat
 function go(id) {
   run++; synth?.cancel(); show.stop(); previews.forEach(p => p.stop()); clearTimeout(idle); clearTimeout(auto);
   for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id;
-  if (id === 'home') { document.documentElement.lang = 'en'; drawHome(); heroOn(); } else { hero.pause(); document.documentElement.lang = lang; }
+  if (id === 'home') { document.documentElement.lang = ui; drawHome(); heroOn(); } else { hero.pause(); document.documentElement.lang = lang; }
   scrollTo(0, 0);
 }
 function heroOn() { hero.play('car', image(BY_ID.ball)); if (calm) { setTimeout(() => hero.pause(), 1200); } }
 
 /* ---------- home ---------- */
-const OPTS = [
-  ['mode', 'Mode', [['practice', 'Practice'], ['check', 'Check']], { practice: 'A miss brings a hint and another try. Only first touches count.', check: 'No hints and no right or wrong. The prize comes after five.' }],
-  ['field', 'Pictures on the screen', [[2, '2'], [3, '3'], [4, '4']], { 2: 'A warm-up. The goal needs 3 or 4 pictures.' }],
-  ['foils', 'The other pictures', [['easy', 'Different kinds'], ['hard', 'Same kind']], { easy: 'For example: ball, dog, shoe.', hard: 'For example: dog, cat, cow. This is harder.' }],
-  ['voice', 'Who asks', [['app', 'The app'], ['me', 'I ask']], { me: 'Read the request at the bottom of the screen aloud.' }],
-  ['phrase', 'Wording', [['same', 'Show me'], ['mix', 'Show me, find, touch']], {}],
-  ['reward', 'Prize time', [['short', '6 seconds'], ['long', '12 seconds']], {}],
+const OPTS = () => [
+  ['mode', L('Mode', 'Modo'), [['practice', L('Practice', 'Práctica')], ['check', L('Check', 'Prueba')]], { practice: L('A miss brings a hint and another try. Only first touches count.', 'Si falla, recibe una pista y otra oportunidad. Solo cuenta el primer toque.'), check: L('No hints and no right or wrong. The prize comes after five.', 'Sin pistas y sin decir si acertó. El premio llega después de cinco turnos.') }],
+  ['field', L('Pictures on the screen', 'Imágenes en la pantalla'), [[2, '2'], [3, '3'], [4, '4']], { 2: L('A warm-up. The goal needs 3 or 4 pictures.', 'Para empezar. La meta requiere 3 o 4 imágenes.') }],
+  ['foils', L('The other pictures', 'Las otras imágenes'), [['easy', L('Different kinds', 'De otro tipo')], ['hard', L('Same kind', 'Del mismo tipo')]], { easy: L('For example: ball, dog, shoe.', 'Por ejemplo: pelota, perro, zapato.'), hard: L('For example: dog, cat, cow. This is harder.', 'Por ejemplo: perro, gato, vaca. Es más difícil.') }],
+  ['voice', L('Who asks', 'Quién pregunta'), [['app', L('The app', 'El juego')], ['me', L('I ask', 'Yo pregunto')]], { me: L('Read the request at the bottom of the screen aloud.', 'Lea en voz alta la pregunta que aparece abajo en la pantalla.') }],
+  ['phrase', L('Wording', 'Cómo se pide'), [['same', L('Show me', 'Enséñame')], ['mix', L('Show me, find, touch', 'Enséñame, busca, toca')]], {}],
+  ['reward', L('Prize time', 'Duración del premio'), [['short', L('6 seconds', '6 segundos')], ['long', L('12 seconds', '12 segundos')]], {}],
 ];
 async function setPics(v) {
-  if (v === 'photo' && !await photosReady([BY_ID.ball])) return msg('The photos could not load. Check the internet connection and try again.', '#pics-msg');
+  if (v === 'photo' && !await photosReady([BY_ID.ball])) return msg(L('The photos could not load. Check the internet connection and try again.', 'No se pudieron cargar las fotos. Revise la conexión a internet e intente otra vez.'), '#pics-msg');
   opt.pics = v; store.set('opt', opt); drawHome(); $('#pics-' + v).focus({ preventScroll: true });
 }
 function drawHome() {
-  $('#pics').replaceChildren(...[['draw', 'Drawings'], ['photo', 'Photos']].map(([v, t]) => {
-    const b = el('button', { id: 'pics-' + v, onclick: () => setPics(v) }, el('img', { src: v === 'photo' ? BY_ID.ball.photo : BY_ID.ball.src, alt: '' }), t);
+  translate();
+  $('#pics').replaceChildren(...[['draw', L('Drawings', 'Dibujos')], ['photo', L('Photos', 'Fotos')]].map(([v, t]) => {
+    const b = el('button', { id: 'pics-' + v, onclick: () => setPics(v) }, el('img', { src: v === 'photo' ? BY_ID.ball.photo : BY_ID.ball.src, alt: '', onerror() { if (opt.pics === 'draw') $('#pics').hidden = true; } }), t);   // no photos here, so no choice to make
     b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', opt.pics === v); return b;
   }));
   $('#groups').replaceChildren(...GROUPS.map(g => {
-    const b = el('button', { onclick() { groups = groups.includes(g.id) ? groups.filter(x => x !== g.id) : [...groups, g.id]; store.set('groups', groups); drawHome(); $(`#g-${g.id}`).focus({ preventScroll: true }); }, id: 'g-' + g.id }, picture(g.words[0]), el('b', { textContent: g.en }), el('small', { textContent: `${g.words.filter(usable).length} words` }));
+    const b = el('button', { onclick() { groups = groups.includes(g.id) ? groups.filter(x => x !== g.id) : [...groups, g.id]; store.set('groups', groups); drawHome(); $(`#g-${g.id}`).focus({ preventScroll: true }); }, id: 'g-' + g.id }, picture(g.words[0]), el('b', { textContent: g[ui] }), el('small', { textContent: `${g.words.filter(usable).length} ${L('words', 'palabras')}` }));
     b.setAttribute('aria-pressed', groups.includes(g.id)); return b;
   }));
-  $('#opts').replaceChildren(...OPTS.map(([k, name, vals, help]) => {
+  $('#opts').replaceChildren(...OPTS().map(([k, name, vals, help]) => {
     const seg = el('div', { className: 'seg' }, ...vals.map(([v, t]) => { const b = el('button', { textContent: t, id: `o-${k}-${v}`, onclick() { opt[k] = v; store.set('opt', opt); drawHome(); $(`#o-${k}-${v}`).focus({ preventScroll: true }); } }); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', opt[k] === v); return b; }));
     seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', name);
     return el('fieldset', {}, el('legend', { textContent: name }), seg, ...(help[opt[k]] ? [el('p', { textContent: help[opt[k]] })] : []));
@@ -110,25 +121,28 @@ function drawHome() {
   const off = !groups.length; for (const b of ['#go-es', '#go-en', '#look-es', '#look-en']) { $(b).disabled = off; $(b).style.opacity = off ? .5 : ''; }
   drawReport(); if (!calm) startMoving();
 }
-const KIND = { draw: 'drawings', photo: 'photos', both: 'photos and drawings' };
-const LN = { es: 'Spanish', en: 'English' };
-const setInfo = s => `${LN[s.lang]}, ${s.mode}, ${s.field} ${KIND[s.pics || 'draw']}${s.foils === 'hard' ? ', same kind' : ''}`;
-const day = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const kind = p => ({ draw: L('drawings', 'dibujos'), photo: L('photos', 'fotos'), both: L('photos and drawings', 'fotos y dibujos') })[p];
+const tongue = l => l === 'es' ? L('Spanish', 'español') : L('English', 'inglés');
+const score = s => L(`${s.score} of ${SET}`, `${s.score} de ${SET}`);
+const setInfo = s => `${cap(tongue(s.lang))}, ${s.mode === 'check' ? L('check', 'prueba') : L('practice', 'práctica')}, ${s.field} ${kind(s.pics || 'draw')}${s.foils === 'hard' ? L(', same kind', ', del mismo tipo') : ''}`;
+const day = t => new Date(t).toLocaleDateString(L('en-US', 'es-US'), { month: 'short', day: 'numeric' });
 const met = s => s.score >= GOAL && s.field >= 3;
 const TRACKS = [['es', 'draw'], ['es', 'photo'], ['en', 'draw'], ['en', 'photo']];
 const wordLists = (l, p) => ({ known: WORDS.filter(w => known(w.id, l, p)), work: WORDS.filter(w => seen(w.id, l, p).length && !known(w.id, l, p)) });
 function drawReport() {
   const r = $('#report'); const used = TRACKS.filter(([l, p]) => WORDS.some(w => seen(w.id, l, p).length));
   $('#copy').hidden = $('#clear').hidden = !used.length;
-  if (!used.length) return r.replaceChildren(el('p', { textContent: 'Each set of five shows up here with its first-touch score, then the words known and the words to keep working on.' }));
+  if (!used.length) return r.replaceChildren(el('p', { textContent: L('Each round of five shows up here with its first-touch score, then the words known and the words to keep working on.', 'Aquí aparece cada ronda de cinco con los aciertos al primer toque, y luego las palabras que ya sabe y las que faltan por practicar.') }));
   r.replaceChildren(
-    el('div', { className: 'sets' }, ...sets.slice(-10).reverse().map(s => el('div', { className: 'set' }, el('strong', { textContent: day(s.t) }), el('div', { className: 'pips' }, ...s.trials.map(x => el('i', { className: x.ok ? 'y' : '' }))), el('span', { textContent: setInfo(s) }), el('b', { className: met(s) ? 'met' : '', textContent: `${s.score} of ${SET}` })))),
-    el('div', { className: 'cols' }, ...used.flatMap(([l, p]) => { const w = wordLists(l, p), list = a => a.map(x => l === 'es' ? x.es : x.en).join(', ') || 'None yet';
-      return [el('div', {}, el('h3', { textContent: `Knows in ${LN[l]}, ${KIND[p]}: ${w.known.length}` }), el('p', { textContent: list(w.known), lang: l })), el('div', {}, el('h3', { textContent: `Working on in ${LN[l]}, ${KIND[p]}: ${w.work.length}` }), el('p', { textContent: list(w.work), lang: l }))]; })));
+    el('div', { className: 'sets' }, ...sets.slice(-10).reverse().map(s => el('div', { className: 'set' }, el('strong', { textContent: day(s.t) }), el('div', { className: 'pips' }, ...s.trials.map(x => el('i', { className: x.ok ? 'y' : '' }))), el('span', { textContent: setInfo(s) }), el('b', { className: met(s) ? 'met' : '', textContent: score(s) })))),
+    el('div', { className: 'cols' }, ...used.flatMap(([l, p]) => { const w = wordLists(l, p), list = a => a.map(x => l === 'es' ? x.es : x.en).join(', ') || L('None yet', 'Ninguna todavía');
+      return [el('div', {}, el('h3', { textContent: `${L('Knows in', 'Sabe en')} ${tongue(l)}, ${kind(p)}: ${w.known.length}` }), el('p', { textContent: list(w.known), lang: l })), el('div', {}, el('h3', { textContent: `${L('Working on in', 'Practica en')} ${tongue(l)}, ${kind(p)}: ${w.work.length}` }), el('p', { textContent: list(w.work), lang: l }))]; })));
 }
-const summary = () => [`Show me: receptive vocabulary summary, ${new Date().toLocaleDateString('en-US')}`, `Score = correct first touches without a hint, out of ${SET}. Known = at least 3 of the last 4 first touches correct.`, '',
-  ...sets.map(s => `${new Date(s.t).toLocaleDateString('en-US')}: ${s.score} of ${SET} (${setInfo(s)}). ${s.trials.map(x => `${BY_ID[x.id]?.[s.lang] ?? x.id} ${x.ok ? '+' : '-'}`).join('; ')}`), '',
-  ...TRACKS.flatMap(([l, p]) => { const w = wordLists(l, p); return w.known.length + w.work.length ? [`${LN[l]}, ${KIND[p]}, known (${w.known.length}): ${w.known.map(x => x[l]).join(', ') || 'none yet'}`, `${LN[l]}, ${KIND[p]}, working on (${w.work.length}): ${w.work.map(x => x[l]).join(', ') || 'none'}`] : []; })].join('\n');
+const fullDate = t => new Date(t).toLocaleDateString(L('en-US', 'es-US'));
+const summary = () => [L(`Show me: receptive vocabulary summary, ${fullDate(Date.now())}`, `Enséñame: resumen de vocabulario receptivo, ${fullDate(Date.now())}`),
+  L(`Score = correct first touches without a hint, out of ${SET}. Known = at least 3 of the last 4 first touches correct.`, `Resultado = aciertos al primer toque y sin pista, de ${SET}. Sabe = al menos 3 aciertos en los últimos 4 primeros toques.`), '',
+  ...sets.map(s => `${fullDate(s.t)}: ${score(s)} (${setInfo(s)}). ${s.trials.map(x => `${BY_ID[x.id]?.[s.lang] ?? x.id} ${x.ok ? '+' : '-'}`).join('; ')}`), '',
+  ...TRACKS.flatMap(([l, p]) => { const w = wordLists(l, p), line = (t, a) => `${cap(tongue(l))}, ${kind(p)}, ${t} (${a.length}): ${a.map(x => x[l]).join(', ') || L('none', 'ninguna')}`; return w.known.length + w.work.length ? [line(L('known', 'sabe'), w.known), line(L('working on', 'practica'), w.work)] : []; })].join('\n');
 const msg = (t, at = '#msg') => { $(at).textContent = t; clearTimeout(msg.t); msg.t = setTimeout(() => $(at).textContent = '', 6000); };
 
 /* ---------- prize picker: four live previews ---------- */
@@ -181,8 +195,8 @@ async function next() {
   const at = places.pop(), cards = shuffle(others); cards.splice(at, 0, w);
   const verb = opt.phrase === 'mix' ? pick(w.action ? tx().ask.slice(0, 2) : tx().ask) : tx().ask[0];
   trial = { w, cards, ask: `${verb} ${w.action ? tx().act(w) : tx().obj(w)}`, first: null, hinted: false, open: false, over: false };
-  $('#ask').textContent = trial.ask; $('#assist').textContent = opt.mode === 'check' ? 'No response' : 'Give a hint';
-  $('#field').replaceChildren(...cards.map((c, i) => { const b = el('button', { className: 'card', id: 'card-' + i, onclick: () => touch(i) }); asCard(b, picture(c, set.pics)); b.setAttribute('aria-label', `Picture ${i + 1}`); return b; }));
+  $('#ask').textContent = trial.ask; $('#assist').textContent = opt.mode === 'check' ? L('No response', 'No respondió') : L('Give a hint', 'Dar una pista');
+  $('#field').replaceChildren(...cards.map((c, i) => { const b = el('button', { className: 'card', id: 'card-' + i, onclick: () => touch(i) }); asCard(b, picture(c, set.pics)); b.setAttribute('aria-label', `${L('Picture', 'Imagen')} ${i + 1}`); return b; }));
   layout(); startMoving();
   setTimeout(() => me === run && request(), 450);
 }
@@ -241,7 +255,7 @@ function finish(s) {
   go('done'); $('#done-t').textContent = tx().done; $('#more').textContent = tx().again; say(tx().done, true);
   $('#dots').replaceChildren(...s.trials.map(x => asCard(el('div', { className: 'card' }), picture(BY_ID[x.id], x.pics)))); startMoving();
   const miss = s.trials.filter(x => !x.ok).map(x => BY_ID[x.id][lang]);
-  $('#note').replaceChildren(el('b', { textContent: `${s.score} of ${SET} on the first touch${met(s) ? ': goal met in this set' : ''}` }), miss.length ? `Practice again: ${miss.join(', ')}` : 'No misses.');
+  $('#note').replaceChildren(el('b', { textContent: `${score(s)} ${L('on the first touch', 'al primer toque')}${met(s) ? L(': goal met in this round', ': meta lograda en esta ronda') : ''}` }), miss.length ? `${L('Practice again', 'Para practicar otra vez')}: ${miss.join(', ')}` : L('No misses.', 'Sin errores.'));
 }
 
 /* ---------- look and listen: no questions, just names ---------- */
@@ -253,6 +267,7 @@ function openLook(l, id = groups[0]) {
 }
 
 /* ---------- wiring ---------- */
+for (const l of ['es', 'en']) $('#ui-' + l).onclick = () => { ui = l; store.set('ui', ui); document.documentElement.lang = ui; msg('', '#msg'); drawHome(); };
 $('#go-es').onclick = () => openPrizes('es'); $('#go-en').onclick = () => openPrizes('en');
 $('#look-es').onclick = () => openLook('es'); $('#look-en').onclick = () => openLook('en');
 $('#all').onclick = () => { groups = GROUPS.map(g => g.id); store.set('groups', groups); drawHome(); };
@@ -261,8 +276,8 @@ document.querySelectorAll('.back, #home-btn').forEach(b => b.onclick = () => go(
 $('#more').onclick = () => openPrizes(lang);
 $('#again').onclick = () => { if (trial && !trial.over) { Sound.on(); say(trial.ask, true); } };
 $('#assist').onclick = () => { if (!trial || trial.over || !trial.open) return; if (opt.mode === 'check') { trial.over = true; record(false, null); advance(); } else hint(); };
-$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(summary()); msg('Copied. Paste it into your notes.'); } catch { msg('Copying is blocked in this browser.'); } };
-$('#clear').onclick = e => { const b = e.currentTarget; if (b.dataset.sure) { hist = {}; sets = []; store.set('words', hist); store.set('sets', sets); delete b.dataset.sure; b.textContent = 'Erase progress'; drawReport(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to erase everything'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Erase progress'; }, 4000); } };
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(summary()); msg(L('Copied. Paste it into your notes.', 'Copiado. Péguelo en un mensaje o en sus notas.')); } catch { msg(L('Copying is blocked in this browser.', 'Este navegador no permite copiar.')); } };
+$('#clear').onclick = e => { const b = e.currentTarget; if (b.dataset.sure) { hist = {}; sets = []; store.set('words', hist); store.set('sets', sets); delete b.dataset.sure; b.textContent = L('Erase progress', 'Borrar progreso'); drawReport(); } else { b.dataset.sure = 1; b.textContent = L('Tap again to erase everything', 'Toque otra vez para borrar todo'); setTimeout(() => { delete b.dataset.sure; b.textContent = L('Erase progress', 'Borrar progreso'); }, 4000); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) synth?.cancel(); });
 go('home');
 }

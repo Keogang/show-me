@@ -96,3 +96,15 @@ fieldset p { font-size: 15px; margin: 7px 0 0; line-height: 1.4; }
 #pics-msg:empty { display: none; }
 #credit { margin: 26px 0 0; font-size: 14px; color: #ccd1e8; }
 #share { display: inline-block; margin-top: 22px; --claude-color: #23253a; --claude-background: #ffcb2e; --claude-radius: 16px; --claude-height: 44px; --claude-font-family: Fredoka, system-ui, sans-serif; }
+
+/* page language and instructions */
+#page-lang { display: flex; justify-content: center; gap: 8px; padding: 6px 16px; background: var(--ink); }
+#page-lang button { padding: 4px 22px; border-radius: 22px; color: #fff; font-size: 18px; font-weight: 600; }
+#page-lang button[aria-checked=true] { background: var(--sun); color: var(--ink); }
+#page-lang :focus-visible { outline-color: #fff; }
+#help ol { list-style: none; counter-reset: s; margin: 18px 0 28px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px 32px; }
+#help ol li { counter-increment: s; position: relative; padding-left: 58px; }
+#help ol li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 22px; font-weight: 700; }
+#help b { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; }
+#help h3 { margin: 0 0 6px; font-size: 20px; }
+#help ul { margin: 0; padding-left: 22px; } #help ul li { padding: 3px 0; }
